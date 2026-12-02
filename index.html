@@ -171,7 +171,7 @@ h1{text-wrap:balance}.box{overscroll-behavior:contain}
       <div class="row">
         <label>Abertura<input type="time" id="t1"></label><label>Intermédio<input type="time" id="t2"></label><label>Fechamento<input type="time" id="t3"></label><label>Jornada<input type="time" id="jor"></label><label>Domingos com 5<input type="number" id="s5" min="0" max="5"></label><label>DO início<input type="time" id="d1"></label><label>DO fim<input type="time" id="d2"></label>
       </div>
-      <p class="hint">Domingo trabalhado aparece como DO. Quem folga no domingo abre a loja (AB) no sábado. Metas: 5 consultores na loja de segunda a sexta; domingo com 5 nos primeiros domingos do mês e 4 nos demais; sábado ninguém folga. Gerentes não contam como HC útil.</p>
+      <p class="hint">Domingo trabalhado aparece como DO. Quem folga no domingo abre a loja (A) no sábado. Metas: 5 consultores na loja de segunda a sexta; domingo com 5 nos primeiros domingos do mês e 4 nos demais; sábado ninguém folga. Gerentes não contam como HC útil.</p>
       <label class="row" style="font-size:.86rem;gap:8px;align-items:center"><input type="checkbox" id="cct"> Compensação por norma coletiva (permite semanas com 1 ou 3 folgas)</label>
     </div>
   </section>
@@ -182,7 +182,7 @@ h1{text-wrap:balance}.box{overscroll-behavior:contain}
 <script>
 var MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var DN=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
-var T={0:["Fo","Folga"],1:["AB","Abertura"],2:["IN","Intermédio"],3:["FE","Fechamento"],4:["AT","Atestado"],5:["FT","Falta"],6:["BH","Banco de horas"],7:["FF","Folga de feriado"],8:["DO","Trabalha domingo"]};
+var T={0:["Fe","Folga"],1:["A","Abertura"],2:["I","Intermédio"],3:["F","Fechamento"],4:["AT","Atestado"],5:["FT","Falta"],6:["BH","Folga banco de horas"],7:["FF","Folga feriado"],8:["DO","Domingo"]};
 var H={1:"#f59e0b",2:"#0ea5e9",3:"#8b5cf6",4:"#14b8a6",5:"#ef4444",6:"#ec4899",7:"#84cc16",8:"#ea580c"};
 var S={emps:[],sched:{},lock:{},y:2026,m:11,nid:1,t:{1:"08:40",2:"11:40",3:"13:40"},jor:"09:48",cct:false,s5:2,dom:["11:40","21:00"],seeded:false};
 try{var raw=localStorage.getItem("escala-v4");if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
@@ -388,6 +388,21 @@ var FF="-apple-system, 'Segoe UI', sans-serif";
 function pad(x){return("0"+x).slice(-2)}
 function iso(y,m,d){return y+"-"+pad(m+1)+"-"+pad(d)}
 function resetPer(){$("pf").value=iso(S.y,S.m,1);$("pt").value=iso(S.y,S.m,dim())}
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}}
+function fit(c,t,mw){if(c.measureText(t).width<=mw)return t;while(t.length>1&&c.measureText(t+"…").width>mw)t=t.slice(0,-1);return t+"…"}
+function icon(c,v,x,y,r,col){
+  c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.7;c.lineCap="round";c.lineJoin="round";c.beginPath();var k,a;
+  if(v===1){c.arc(x,y,r*.36,0,7);c.fill();c.beginPath();for(k=0;k<8;k++){a=k*Math.PI/4;c.moveTo(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62);c.lineTo(x+Math.cos(a)*r*.92,y+Math.sin(a)*r*.92)}c.stroke()}
+  else if(v===2){c.arc(x,y,r*.7,0,7);c.stroke();c.beginPath();c.arc(x,y,r*.7,-Math.PI/2,Math.PI/2);c.closePath();c.fill()}
+  else if(v===3){var R=r*.78,ix=x+r*.4,iy=y-r*.22,R2=r*.64;c.arc(x,y,R,0,7);c.clip();c.beginPath();c.rect(x-r,y-r,2*r,2*r);c.moveTo(ix+R2,iy);c.arc(ix,iy,R2,0,7);c.fill("evenodd")}
+  else if(v===8){for(k=0;k<10;k++){a=-Math.PI/2+k*Math.PI/5;var q=k%2?r*.4:r*.92;c[k?"lineTo":"moveTo"](x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
+  else if(v===0){c.moveTo(x-r*.3,y-r*.55);c.lineTo(x-r*.3,y+r*.55);c.moveTo(x+r*.3,y-r*.55);c.lineTo(x+r*.3,y+r*.55);c.lineWidth=2.4;c.stroke()}
+  else if(v===4){c.moveTo(x,y-r*.7);c.lineTo(x,y+r*.7);c.moveTo(x-r*.7,y);c.lineTo(x+r*.7,y);c.lineWidth=2.4;c.stroke()}
+  else if(v===5){c.moveTo(x-r*.6,y-r*.6);c.lineTo(x+r*.6,y+r*.6);c.moveTo(x+r*.6,y-r*.6);c.lineTo(x-r*.6,y+r*.6);c.lineWidth=2.4;c.stroke()}
+  else if(v===6){c.arc(x,y,r*.78,0,7);c.stroke();c.beginPath();c.moveTo(x,y-r*.45);c.lineTo(x,y);c.lineTo(x+r*.32,y+r*.22);c.stroke()}
+  else if(v===7){c.moveTo(x-r*.5,y+r*.8);c.lineTo(x-r*.5,y-r*.8);c.stroke();c.beginPath();c.moveTo(x-r*.5,y-r*.8);c.lineTo(x+r*.72,y-r*.4);c.lineTo(x-r*.5,y+r*.05);c.closePath();c.fill()}
+  c.restore();
+}
 function exportRange(){
   var E=S.emps;if(!E.length||!$("pf").value||!$("pt").value)return;
   var a=$("pf").value,b=$("pt").value,tmp;if(a>b){tmp=a;a=b;b=tmp}
@@ -401,28 +416,50 @@ function exportRange(){
     cur=new Date(cur.getFullYear(),cur.getMonth(),d+1);
   }
   S.y=oy;S.m=om;
-  var n=days.length,cw=34,rh=34,nw=150,gp=16,M=24,hh=84,gr=[];
+  var n=days.length,cw=36,rh=38,gp=18,M=28,c0=document.createElement("canvas").getContext("2d"),gr=[],xs=[],LG=[1,2,3,8,0,4,5,6,7];
   days.forEach(function(x,i){if(!i||days[i-1].wk!==x.wk)gr.push([]);gr[gr.length-1].push(i)});
-  var w=M*2+nw+n*cw+(gr.length-1)*gp+10,H2=M*2+hh+(E.length+1)*rh+40,cv=document.createElement("canvas");
-  cv.width=w*2;cv.height=H2*2;var c=cv.getContext("2d");c.scale(2,2);c.fillStyle="#fff";c.fillRect(0,0,w,H2);
+  c0.font="700 14px "+FF;var nw1=Math.max.apply(0,E.map(function(e){return c0.measureText(e.name).width}));c0.font="500 10px "+FF;var nw2=Math.max.apply(0,E.map(function(e){return c0.measureText(e.cargo+(useful(e)?"":" · fora do HC")).width}));var nw=Math.max(132,Math.min(260,Math.max(nw1,nw2)+44));
+  var gridW=n*cw+(gr.length-1)*gp,W=Math.max(M*2+nw+gridW,760);
+  c0.font="600 12px "+FF;
+  var lab=function(v){return T[v][0]+" · "+T[v][1]+(v>0&&v<4?" "+S.t[v]:v===8?" "+S.dom[0]+"–"+S.dom[1]:"")};
+  var lx=M,ly=0,lrows=1,pos=LG.map(function(v){var w=34+c0.measureText(lab(v)).width+22;if(lx+w>W-M){lx=M;lrows++}var o={v:v,x:lx,r:lrows-1,w:w};lx+=w+8;return o});
+  var headTop=M+66,y0=headTop+64,fy=y0+E.length*rh+6,legY=fy+rh+22,H2=legY+22+lrows*38+34;
+  var cv=document.createElement("canvas");cv.width=W*2;cv.height=H2*2;var c=cv.getContext("2d");c.scale(2,2);
+  c.fillStyle="#fff";c.fillRect(0,0,W,H2);c.textBaseline="alphabetic";
   var full=a===iso(+A[0],+A[1]-1,1)&&b===iso(+A[0],+A[1]-1,new Date(+A[0],+A[1],0).getDate());
-  c.fillStyle="#18181b";c.font="700 26px "+FF;c.textAlign="left";
-  c.fillText("Escala · "+(full?MES[+A[1]-1]+" de "+A[0]:A[2]+"/"+A[1]+"/"+A[0]+" a "+B[2]+"/"+B[1]+"/"+B[0]),M,M+26);
-  var xs=[],x=M+nw,y0=M+hh;
+  c.textAlign="left";c.fillStyle="#18181b";c.font="700 26px "+FF;c.fillText("Escala de folgas",M,M+22);
+  c.fillStyle="#71717a";c.font="500 13px "+FF;
+  c.fillText((full?MES[+A[1]-1]+" de "+A[0]:A[2]+"/"+A[1]+"/"+A[0]+" a "+B[2]+"/"+B[1]+"/"+B[0])+"  ·  "+E.length+" pessoas  ·  HC útil = só consultores",M,M+44);
+  var x=M+nw;
   gr.forEach(function(g){
     var x0=x,f=days[g[0]],l=days[g[g.length-1]];
-    g.forEach(function(i){var dd=days[i];xs[i]=x;c.textAlign="center";c.fillStyle=dd.dw===0?"#6366f1":"#71717a";c.font="600 11px "+FF;c.fillText(DN[dd.dw],x+cw/2,y0-8);c.fillStyle="#18181b";c.font="700 15px "+FF;c.fillText(dd.d,x+cw/2,y0+10);x+=cw});
-    c.fillStyle="#18181b";c.fillRect(x0,y0-42,x-x0,2);c.textAlign="left";c.font="700 13px "+FF;c.fillText(pad(f.d)+"/"+pad(f.m+1)+" – "+pad(l.d)+"/"+pad(l.m+1),x0,y0-48);x+=gp;
+    g.forEach(function(i){var dd=days[i];xs[i]=x;c.textAlign="center";c.fillStyle=dd.dw===0?"#6366f1":"#71717a";c.font="600 10px "+FF;c.fillText(DN[dd.dw].toUpperCase(),x+cw/2,headTop+34);c.fillStyle=dd.dw===0?"#6366f1":"#18181b";c.font="700 15px "+FF;c.fillText(dd.d,x+cw/2,headTop+52);x+=cw});
+    c.fillStyle="#18181b";rr(c,x0+2,headTop+18,x-x0-4,2,1);c.fill();
+    c.textAlign="left";c.font="700 12px "+FF;c.fillText(pad(f.d)+"/"+pad(f.m+1)+" – "+pad(l.d)+"/"+pad(l.m+1),x0+2,headTop+12);x+=gp;
   });
   E.forEach(function(e,r){
-    var y=y0+18+r*rh;c.fillStyle=e.color+"1f";c.beginPath();c.roundRect(M-8,y,w-2*M+16,rh-2,9);c.fill();c.fillStyle=e.color;c.beginPath();c.arc(M+4,y+12,4,0,7);c.fill();c.textAlign="left";c.fillStyle="#18181b";c.font="700 13px "+FF;c.fillText(e.name,M+14,y+15);c.fillStyle="#71717a";c.font="500 10px "+FF;c.fillText(e.cargo,M+14,y+27);
-    days.forEach(function(dd,i){var v=dd.codes[r],col=H[v]||"#6366f1";c.beginPath();c.roundRect(xs[i]+2,y+2,cw-4,rh-6,7);
-      if(true){c.fillStyle=col+(v?"33":"");c.fill();c.strokeStyle=col;c.lineWidth=1;c.stroke()}else{c.setLineDash([3,3]);c.strokeStyle="#d4d4d8";c.stroke();c.setLineDash([])}
-      c.textAlign="center";c.fillStyle=v?"#18181b":"#fff";c.font="700 11px "+FF;c.fillText(T[v][0],xs[i]+cw/2,y+rh/2+3)});
+    var y=y0+r*rh;c.fillStyle=e.color+"1c";rr(c,M-8,y+1,W-2*M+16,rh-2,11);c.fill();
+    c.fillStyle=e.color;c.beginPath();c.arc(M+5,y+rh/2-3,4.5,0,7);c.fill();
+    c.textAlign="left";c.fillStyle="#18181b";c.font="700 14px "+FF;c.fillText(fit(c,e.name,nw-34),M+16,y+rh/2-2);
+    c.fillStyle="#71717a";c.font="500 10px "+FF;c.fillText(fit(c,e.cargo+(useful(e)?"":" · fora do HC"),nw-34),M+16,y+rh/2+11);
+    days.forEach(function(dd,i){var v=dd.codes[r],col=H[v]||"#6366f1",cx=xs[i];
+      rr(c,cx+2,y+4,cw-4,rh-8,9);
+      if(v===0){c.fillStyle=col;c.fill()}else{c.fillStyle=col+"2e";c.fill();c.strokeStyle=col;c.lineWidth=1.3;c.stroke()}
+      c.textAlign="center";c.fillStyle=v===0?"#fff":"#18181b";c.font="800 12px "+FF;c.fillText(T[v][0],cx+cw/2,y+rh/2+4)});
   });
-  var yf=y0+18+E.length*rh;c.textAlign="left";c.fillStyle="#71717a";c.font="700 12px "+FF;c.fillText("Na loja (HC útil)",M,yf+20);
-  days.forEach(function(dd,i){c.textAlign="center";c.fillStyle=dd.q<dd.nd?"#d97706":"#18181b";c.font="700 13px "+FF;c.fillText(dd.q,xs[i]+cw/2,yf+20)});
-  c.textAlign="left";c.fillStyle="#71717a";c.font="500 12px "+FF;c.fillText("AB "+S.t[1]+"  IN "+S.t[2]+"  FE "+S.t[3]+"  DO "+S.dom[0]+"–"+S.dom[1]+"   Fo folga · AT atestado · FT falta · BH banco de horas · FF folga de feriado",M,H2-M+6);
+  c.textAlign="left";c.fillStyle="#18181b";c.font="700 12px "+FF;c.fillText("Na loja",M+16,fy+rh/2-1);c.fillStyle="#71717a";c.font="500 10px "+FF;c.fillText("HC útil / mínimo",M+16,fy+rh/2+12);
+  c.fillStyle="#e4e4e7";c.fillRect(M-8,fy-3,W-2*M+16,1);
+  days.forEach(function(dd,i){var bad=dd.q<dd.nd,cx=xs[i]+cw/2,qs=String(dd.q),ns=dd.nd?"/"+dd.nd:"";
+    c.font="700 14px "+FF;var w1=c.measureText(qs).width;c.font="500 10px "+FF;var w2=c.measureText(ns).width,sx=cx-(w1+w2)/2;
+    if(bad){c.fillStyle="#fef3c7";rr(c,xs[i]+2,fy+2,cw-4,rh-4,8);c.fill()}
+    c.textAlign="left";c.fillStyle=bad?"#b45309":"#18181b";c.font="700 14px "+FF;c.fillText(qs,sx,fy+rh/2+5);c.fillStyle="#71717a";c.font="500 10px "+FF;c.fillText(ns,sx+w1,fy+rh/2+5)});
+  c.fillStyle="#18181b";c.font="700 13px "+FF;c.textAlign="left";c.fillText("Legenda",M,legY);
+  pos.forEach(function(o){var v=o.v,col=H[v]||"#6366f1",y=legY+14+o.r*38;
+    c.fillStyle="#fafafa";rr(c,o.x,y,o.w,30,15);c.fill();c.strokeStyle="#e4e4e7";c.lineWidth=1;c.stroke();
+    rr(c,o.x+4,y+4,22,22,7);if(v===0){c.fillStyle=col;c.fill()}else{c.fillStyle=col+"2e";c.fill();c.strokeStyle=col;c.lineWidth=1.3;c.stroke()}
+    icon(c,v,o.x+15,y+15,7,v===0?"#fff":col);
+    c.textAlign="left";c.fillStyle="#18181b";c.font="600 12px "+FF;c.fillText(lab(v),o.x+34,y+19)});
+  var d0=new Date();c.fillStyle="#a1a1aa";c.font="500 10px "+FF;c.fillText("Gerado em "+pad(d0.getDate())+"/"+pad(d0.getMonth()+1)+"/"+d0.getFullYear()+"  ·  gerentes não contam no HC útil  ·  quem folga no domingo abre (A) no sábado",M,H2-14);
   $("oi").src=cv.toDataURL("image/png");$("ox").hidden=false;$("ocl").focus();
 }
 $("expm").onclick=exportRange;
